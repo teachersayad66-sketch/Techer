@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی مطالعات هفتم - نواحی صنعتی ایران</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Vazirmatn', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* صفحه شروع */
+        #start-screen {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .title {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #e67e22;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .intro-text {
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-radius: 12px;
+            color: #2980b9;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            text-align: justify;
+            margin-bottom: 20px;
+            border-right: 5px solid #3498db;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 10px;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #3498db;
+        }
+
+        .btn {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            background-color: #2ecc71;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .credits {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            line-height: 1.8;
+        }
+
+        /* صفحه بازی */
+        #game-screen {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #34495e;
+            font-weight: bold;
+            background: #ecf0f1;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .timer {
+            color: #e74c3c;
+            font-size: 1.2rem;
+        }
+
+        .question-box {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #dee2e6;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2c3e50;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: white;
+            border: 2px solid #bdc3c7;
+            padding: 15px 10px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #34495e;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #3498db;
+            background-color: #ebf5fb;
+        }
+
+        .option-btn.correct {
+            background-color: #2ecc71;
+            color: white;
+            border-color: #2ecc71;
+        }
+
+        .option-btn.wrong {
+            background-color: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .feedback-box {
+            display: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            text-align: justify;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+
+        .feedback-correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback-wrong {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .next-btn {
+            background-color: #3498db;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* صفحه نتیجه */
+        #result-screen {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .score-display {
+            font-size: 2rem;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        /* ایموجی‌های شناور */
+        .floating-emoji {
+            position: fixed;
+            font-size: 2rem;
+            animation: floatUp 1.5s ease-out forwards;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-150px) scale(1.5); opacity: 0; }
+        }
+
+        /* واکنش‌گرایی */
+        @media (max-width: 600px) {
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            .title { font-size: 1.2rem; }
+            .container { padding: 15px; }
+            .question-box { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- صفحه شروع -->
+        <div id="start-screen">
+            <div class="title">مطالعات اجتماعی درس هفتم</div>
+            <div class="subtitle">«نواحی صنعتی مهم ایران» - پایه پنجم</div>
+            
+            <div class="intro-text">
+                سلام دانش‌آموز عزیز! در این بازی قرار است با دنیای صنعت آشنا شوی. یاد می‌گیری که چگونه مواد اولیه از طبیعت (مثل معادن) استخراج می‌شوند و در کارخانه‌ها به کالاهای مفید تبدیل می‌شوند. صنایع به دو دسته «مادر» (مثل ذوب آهن) و «مصرفی» (مثل لوازم خانگی) تقسیم می‌شوند. آماده‌ای؟!
+            </div>
+
+            <input type="text" id="student-name" placeholder="نام خود را وارد کنید..." required>
+            <button class="btn" id="start-btn" onclick="startGame()">شروع بازی</button>
+
+            <div class="credits">
+                <strong>طراح:</strong> الهام صیاد بی باک<br>
+                <strong>مدرسه:</strong> دبستان بهشت آیین
+            </div>
+        </div>
+
+        <!-- صفحه بازی -->
+        <div id="game-screen">
+            <div class="header-info">
+                <span id="student-display">دانش‌آموز</span>
+                <span>سوال <span id="q-counter">1</span> از 20</span>
+                <span class="timer" id="timer-display">15</span>
+            </div>
+
+            <div class="question-box" id="question-text">
+                متن سوال اینجا قرار می‌گیرد...
+            </div>
+
+            <div class="options-container" id="options-container">
+                <!-- گزینه‌ها اینجا ساخته می‌شوند -->
+            </div>
+
+            <div class="feedback-box" id="feedback-box">
+                <!-- بازخورد اینجا نمایش داده می‌شود -->
+            </div>
+
+            <button class="btn next-btn" id="next-btn" onclick="nextQuestion()">سوال بعدی</button>
+        </div>
+
+        <!-- صفحه نتیجه -->
+        <div id="result-screen">
+            <h2 class="title">پایان بازی!</h2>
+            <p>آفرین <span id="final-name"></span> عزیز</p>
+            <div class="score-display">امتیاز شما: <span id="final-score">0</span> از 20</div>
+            <p id="final-message"></p>
+            <button class="btn" onclick="location.reload()">بازی مجدد</button>
+        </div>
+    </div>
+
+    <script>
+        // بانک سوالات (20 سوال بر اساس تصاویر ارسالی)
+        const questions = [
+            {
+                q: "در کتاب مطالعات اجتماعی، «مواد اولیه» به چه چیزهایی گفته می‌شود؟",
+                options: ["کالاهایی که در خانه استفاده می‌کنیم", "کالاهایی که از طبیعت به دست می‌آیند", "کالاهایی که در کارخانه ساخته می‌شوند", "کالاهایی که به کشورهای دیگر صادر می‌شوند"],
+                correct: 1,
+                explanation: "مواد اولیه، موادی هستند که از منابع طبیعی مثل معادن، جنگل‌ها و کشاورزی به دست می‌آیند و برای تولید کالا در کارخانه‌ها استفاده می‌شوند."
+            },
+            {
+                q: "کدام یک از موارد زیر یک «منبع طبیعی» محسوب می‌شود؟",
+                options: ["پارچه", "کفش", "سنگ معدن", "ماشین"],
+                correct: 2,
+                explanation: "سنگ معدن از دل زمین استخراج می‌شود و یک منبع طبیعی است. بقیه موارد توسط انسان ساخته می‌شوند."
+            },
+            {
+                q: "در کارخانه‌ها برای تبدیل مواد اولیه به کالا، از چه چیزی استفاده می‌شود؟",
+                options: ["ماشین‌آلات و ابزار", "فقط نیروی انسانی", "آب و هوا", "نور خورشید"],
+                correct: 0,
+                explanation: "طبق تصویر درس، کارخانه‌ها برای تولید کالا به مواد اولیه، ماشین‌آلات، ابزار، سرمایه، دانش فنی و نیروی کار نیاز دارند."
+            },
+            {
+                q: "در تصویر «مواد اولیه نخ» برای تولید چه کالایی استفاده می‌شود؟",
+                options: ["کاغذ", "پارچه", "فلز", "شیشه"],
+                correct: 1,
+                explanation: "در کارخانه بافندگی، از مواد اولیه نخ برای تولید پارچه استفاده می‌شود."
+            },
+            {
+                q: "برای تهیه نخ، از کدام منابع طبیعی استفاده می‌شود؟",
+                options: ["پشم گوسفند و پنبه", "آهن و مس", "نفت و گاز", "چوب و سنگ"],
+                correct: 0,
+                explanation: "پشم گوسفند و پنبه گیاهی، منابع طبیعی هستند که برای تولید نخ به کار می‌روند."
+            },
+            {
+                q: "صنایعی که کالاهای تولیدی آن‌ها را مردم مستقیماً مصرف می‌کنند، چه نام دارند؟",
+                options: ["صنایع مادر", "صنایع سنگین", "صنایع مصرفی", "صنایع استخراجی"],
+                correct: 2,
+                explanation: "صنایع مصرفی کالاهایی تولید می‌کنند که مردم به طور مستقیم از آن‌ها استفاده می‌کنند؛ مثل لوازم خانگی و پوشاک."
+            },
+            {
+                q: "کدام یک از موارد زیر جزء «صنایع مصرفی» است؟",
+                options: ["ذوب آهن", "پتروشیمی", "کارخانه لوازم خانگی", "ماشین‌سازی"],
+                correct: 2,
+                explanation: "کارخانه لوازم خانگی کالاهایی مثل یخچال و تلویزیون می‌سازد که مردم مستقیماً مصرف می‌کنند."
+            },
+            {
+                q: "صنایعی که کالاهای تولیدی آن‌ها به طور مستقیم توسط مردم مصرف نمی‌شود، بلکه در کارخانه‌های دیگر استفاده می‌شوند، چه نام دارند؟",
+                options: ["صنایع مصرفی", "صنایع مادر", "صنایع دستی", "صنایع غذایی"],
+                correct: 1,
+                explanation: "صنایع مادر (مثل ذوب آهن) کالاهایی مثل ورق فولادی تولید می‌کنند که در کارخانه‌های دیگر استفاده می‌شود."
+            },
+            {
+                q: "کدام یک از موارد زیر از «صنایع مادر» است؟",
+                options: ["کارخانه کفش", "کارخانه ذوب آهن", "کارخانه نان", "کارخانه لباس"],
+                correct: 1,
+                explanation: "ذوب آهن جزء صنایع مادر است چون ورق فولادی تولید می‌کند که در صنایع دیگر مصرف می‌شود."
+            },
+            {
+                q: "مهم‌ترین صنایع مادر در کشور ما کدام‌اند؟",
+                options: ["صنایع غذایی و نساجی", "صنایع ذوب آهن، پتروشیمی و ماشین‌سازی", "صنایع چوب و کاغذ", "صنایع دستی و گردشگری"],
+                correct: 1,
+                explanation: "طبق متن درس، مهم‌ترین صنایع مادر در کشور ما صنایع ذوب آهن، پتروشیمی و ماشین‌سازی است."
+            },
+            {
+                q: "اولین کارخانه ذوب آهن ایران در کدام استان ساخته شده است؟",
+                options: ["تهران", "خوزستان", "اصفهان", "یزد"],
+                correct: 2,
+                explanation: "اولین کارخانه ذوب آهن ایران در نزدیکی اصفهان ساخته شده است."
+            },
+            {
+                q: "سنگ آهن مورد نیاز کارخانه ذوب آهن از کدام استان تأمین می‌شود؟",
+                options: ["یزد", "کرمان", "اصفهان", "هرمزگان"],
+                correct: 0,
+                explanation: "طبق تصویر درس، سنگ آهن از معدن‌های استان یزد تأمین می‌شود."
+            },
+            {
+                q: "در کوره‌های بسیار داغ، سنگ آهن به چه چیزی تبدیل می‌شود؟",
+                options: ["آهن ذوب شده", "پلاستیک", "بنزین", "شیشه"],
+                correct: 0,
+                explanation: "سنگ آهن در کوره‌های بسیار داغ ذوب می‌شود و به آهن تبدیل می‌گردد."
+            },
+            {
+                q: "در صنایع پتروشیمی، مواد اولیه چیست؟",
+                options: ["سنگ آهن و زغال سنگ", "نفت و گاز", "پنبه و پشم", "چوب و کاغذ"],
+                correct: 1,
+                explanation: "در کارخانه‌های پتروشیمی، نفت و گاز به مواد شیمیایی مختلف تبدیل می‌شوند."
+            },
+            {
+                q: "کدام یک از محصولات صنایع پتروشیمی است؟",
+                options: ["ورق فولادی", "پارچه پشمی", "کود شیمیایی و لاستیک", "آجر و سیمان"],
+                correct: 2,
+                explanation: "از مواد پتروشیمی برای تولید کود شیمیایی، لاستیک، مواد شوینده، رنگ و... استفاده می‌شود."
+            },
+            {
+                q: "مهم‌ترین معدن مس ایران در کدام استان قرار دارد؟",
+                options: ["کرمان (سرچشمه)", "یزد", "اصفهان", "تهران"],
+                correct: 0,
+                explanation: "معدن مس سرچشمه در استان کرمان، بزرگ‌ترین معدن مس دنیاست."
+            },
+            {
+                q: "در صنایع ماشین‌سازی، معمولاً از مواد اولیه‌ای مثل آهن، سرب، روی و مس استفاده می‌شود. این مواد از کجا تهیه می‌شوند؟",
+                options: ["از کارخانه‌های نساجی", "از معادن", "از مزارع کشاورزی", "از جنگل‌ها"],
+                correct: 1,
+                explanation: "طبق متن درس، مواد اولیه کارخانه‌های ماشین‌سازی معمولاً از معادن تهیه می‌شود."
+            },
+            {
+                q: "در نمودار «تعداد کارگاه‌های صنعتی با ۱۰ نفر کارکن و بیشتر»، کدام استان بیشترین تعداد کارگاه را دارد؟",
+                options: ["اصفهان", "تهران", "خراسان رضوی", "فارس"],
+                correct: 1,
+                explanation: "در نمودار صفحه ۳۳، استان تهران بیشترین تعداد کارگاه صنعتی را دارد."
+            },
+            {
+                q: "طبق متن درس، کدام یک از موارد زیر از «سرمایه» یک کارخانه محسوب می‌شود؟",
+                options: ["نیروی کار", "پول و زمین", "مواد اولیه", "ماشین‌آلات"],
+                correct: 1,
+                explanation: "سرمایه شامل پول، زمین و ساختمان کارخانه می‌شود که برای راه‌اندازی تولید لازم است."
+            },
+            {
+                q: "کدام یک از گزینه‌های زیر یک «کالای مصرفی» است؟",
+                options: ["ورق فولادی", "نخ", "یخچال", "سنگ آهن"],
+                correct: 2,
+                explanation: "یخچال کالایی است که مردم مستقیماً از آن استفاده می‌کنند، پس مصرفی است. ورق فولادی و نخ در کارخانه‌ها مصرف می‌شوند."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval;
+        let timeLeft = 15;
+        let canAnswer = true;
+        let studentName = "";
+
+        // شروع بازی
+        function startGame() {
+            studentName = document.getElementById('student-name').value.trim();
+            if (studentName === "") {
+                alert("لطفاً نام خود را وارد کنید.");
+                return;
+            }
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            document.getElementById('student-display').innerText = studentName;
+            currentQuestionIndex = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        // بارگذاری سوال
+        function loadQuestion() {
+            canAnswer = true;
+            timeLeft = 15;
+            
+            // پاک کردن وضعیت قبلی
+            document.getElementById('feedback-box').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('options-container').innerHTML = '';
+            
+            // نمایش شماره سوال
+            document.getElementById('q-counter').innerText = (currentQuestionIndex + 1);
+            
+            const q = questions[currentQuestionIndex];
+            document.getElementById('question-text').innerText = q.q;
+
+            // ساخت گزینه‌ها
+            const optionsContainer = document.getElementById('options-container');
+            // برای اینکه گزینه‌ها همیشه جابجا شوند (اختیاری)
+            const shuffledOptions = q.options.map((opt, i) => ({ opt, isCorrect: i === q.correct }))
+                .sort(() => Math.random() - 0.5);
+            
+            // ذخیره ایندکس درست بعد از شافل
+            let correctIndexInShuffled = -1;
+
+            shuffledOptions.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = item.opt;
+                btn.onclick = () => checkAnswer(index, item.isCorrect, btn);
+                if(item.isCorrect) correctIndexInShuffled = index;
+                optionsContainer.appendChild(btn);
+            });
+
+            // تنظیم تایمر
+            clearInterval(timerInterval);
+            document.getElementById('timer-display').innerText = timeLeft;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-display').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeOut();
+                }
+            }, 1000);
+        }
+
+        // بررسی پاسخ
+        function checkAnswer(selectedIndex, isCorrect, btnElement) {
+            if (!canAnswer) return;
+            canAnswer = false;
+            clearInterval(timerInterval);
+
+            const allButtons = document.querySelectorAll('.option-btn');
+            const feedbackBox = document.getElementById('feedback-box');
+            const q = questions[currentQuestionIndex];
+
+            if (isCorrect) {
+                score++;
+                btnElement.classList.add('correct');
+                // افکت ایموجی
+                createEmojis(['🌸', '🌺', '😊', '✨', '🌻']);
+                
+                feedbackBox.innerHTML = `<strong>آفرین! پاسخ درست است.</strong><br>${q.explanation}`;
+                feedbackBox.className = 'feedback-box feedback-correct';
+            } else {
+                btnElement.classList.add('wrong');
+                // پیدا کردن پاسخ صحیح و هایلایت آن
+                allButtons.forEach((btn, idx) => {
+                    // ما باید چک کنیم کدام گزینه درست بوده است
+                    // چون شافل کردیم، باید از طریق منطق چک کنیم
+                    // راه ساده تر: چک کنیم متن دکمه با گزینه درست سوال یکی است
+                    if (btn.innerText === q.options[q.correct]) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                feedbackBox.innerHTML = `<strong>تو توانمندی بیشتر دقت کن عزیزم!</strong><br>پاسخ صحیح: <strong>${q.options[q.correct]}</strong><br>${q.explanation}`;
+                feedbackBox.className = 'feedback-box feedback-wrong';
+            }
+
+            // غیرفعال کردن همه دکمه‌ها
+            allButtons.forEach(btn => btn.disabled = true);
+            
+            // نمایش جعبه بازخورد
+            feedbackBox.style.display = 'block';
+            
+            // نمایش دکمه بعدی
+            document.getElementById('next-btn').style.display = 'inline-block';
+        }
+
+        // مدیریت اتمام زمان
+        function timeOut() {
+            if (!canAnswer) return;
+            canAnswer = false;
+            const allButtons = document.querySelectorAll('.option-btn');
+            const q = questions[currentQuestionIndex];
+            const feedbackBox = document.getElementById('feedback-box');
+
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.innerText === q.options[q.correct]) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            feedbackBox.innerHTML = `<strong>زمان تمام شد!</strong><br>پاسخ صحیح: <strong>${q.options[q.correct]}</strong><br>${q.explanation}`;
+            feedbackBox.className = 'feedback-box feedback-wrong';
+            feedbackBox.style.display = 'block';
+            document.getElementById('next-btn').style.display = 'inline-block';
+        }
+
+        // سوال بعدی
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        // پایان بازی
+        function endGame() {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'flex';
+            document.getElementById('final-name').innerText = studentName;
+            document.getElementById('final-score').innerText = score;
+            
+            let msg = "";
+            if (score >= 18) msg = "عالی بود! تو یک نابغه صنعت هستی. 🌟";
+            else if (score >= 14) msg = "خیلی خوب بود! کمی تمرین بیشتر و بهتر می‌شوی. 💪";
+            else if (score >= 10) msg = "خوب بود، اما با مطالعه بیشتر می‌توانی نمره کامل بگیری. 📚";
+            else msg = "نگران نباش، دوباره تلاش کن. با مطالعه درس هفتم حتماً موفق می‌شوی. 🌱";
+            
+            document.getElementById('final-message').innerText = msg;
+        }
+
+        // تابع ساخت ایموجی‌های شناور
+        function createEmojis(emojis) {
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'floating-emoji';
+                    el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.top = (Math.random() * 20 + 60) + 'vh'; // از پایین صفحه
+                    document.body.appendChild(el);
+                    
+                    // حذف بعد از انیمیشن
+                    setTimeout(() => el.remove(), 1500);
+                }, i * 100);
+            }
+        }
+    </script>
+</body>
+</html>
